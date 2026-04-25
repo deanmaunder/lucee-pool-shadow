@@ -1,0 +1,25 @@
+services:
+  lucee:
+    image: lucee/lucee:6.2
+    ports:
+      - "8080:8888"
+    volumes:
+      - ./www:/var/www
+    environment:
+      LUCEE_ADMIN_PASSWORD: admin
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_DB: repro
+      POSTGRES_USER: repro_user
+      POSTGRES_PASSWORD: repro_password
+    command: postgres -c max_connections=500
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U repro_user -d repro"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
